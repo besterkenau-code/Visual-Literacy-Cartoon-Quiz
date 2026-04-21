@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartoon Analysis Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a6b4a;
+    --green-light: #e8f5ef;
+    --green-mid: #2d9e6e;
+    --red: #9b2335;
+    --red-light: #fdf0f2;
+    --blue: #1a4480;
+    --blue-light: #e8eef8;
+    --amber: #7a4f00;
+    --amber-light: #fdf6e3;
+    --bg: #faf9f6;
+    --card: #ffffff;
+    --text: #1a1a18;
+    --muted: #6b6b65;
+    --border: #e2e0d8;
+    --accent: #c84b1f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 2rem 1rem 4rem;
+  }
+  .container { max-width: 680px; margin: auto; }
+
+  /* Header */
+  .quiz-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding: 2.5rem 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #c84b1f, #e07b3a, #1a6b4a, #1a4480);
+  }
+  .quiz-header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .quiz-header p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .subject-tags {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+  .subject-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .tag-lo1 { background: #e8eef8; color: #1a4480; }
+  .tag-lo2 { background: #fdf6e3; color: #7a4f00; }
+  .tag-lo3 { background: #e8f5ef; color: #1a6b4a; }
+
+  /* Progress */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+  .progress-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 8px;
+    background: linear-gradient(90deg, var(--green-mid), var(--green));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-label { font-size: 13px; color: var(--muted); white-space: nowrap; min-width: 60px; text-align: right; }
+
+  /* Score row */
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+  .score-pill {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .score-pill span { color: var(--text); font-weight: 600; }
+  .streak-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 99px;
+    background: var(--amber-light);
+    color: var(--amber);
+    display: none;
+  }
+  .streak-pill.visible { display: inline-block; }
+
+  /* Question card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.35s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .q-card.lo1::before { background: var(--blue); }
+  .q-card.lo2::before { background: var(--accent); }
+  .q-card.lo3::before { background: var(--green); }
+  .q-card.lo12::before { background: linear-gradient(90deg, var(--accent), var(--green)); }
+
+  .q-top-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .bloom-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: #f0eeea;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .lo-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .lo-badge.lo1 { background: var(--blue-light); color: var(--blue); }
+  .lo-badge.lo2 { background: var(--amber-light); color: var(--amber); }
+  .lo-badge.lo3 { background: var(--green-light); color: var(--green); }
+  .lo-badge.lo12 { background: #fdf0ec; color: var(--accent); }
+  .q-type-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-left: auto;
+  }
+  .q-text {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    width: 100%;
+    padding: 13px 16px;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: #b0aea8; background: #f0ede8; transform: translateX(3px); }
+  .opt-btn.correct { background: var(--green-light); border-color: var(--green); color: #0f3d2a; }
+  .opt-btn.wrong { background: var(--red-light); border-color: var(--red); color: #5a1520; }
+  .opt-btn.reveal { background: var(--green-light); border-color: var(--green); color: #0f3d2a; }
+
+  /* TF */
+  .tf-row { display: flex; gap: 12px; }
+  .tf-btn {
+    flex: 1;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--text);
+    transition: all 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .tf-btn:hover:not(:disabled) { border-color: #b0aea8; background: #f0ede8; }
+  .tf-btn.correct { background: var(--green-light); border-color: var(--green); color: #0f3d2a; }
+  .tf-btn.wrong { background: var(--red-light); border-color: var(--red); color: #5a1520; }
+  .tf-btn.reveal { background: var(--green-light); border-color: var(--green); color: #0f3d2a; }
+
+  /* Match */
+  .match-instruction {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding: 10px 14px;
+    background: var(--blue-light);
+    border-radius: 10px;
+    color: var(--blue);
+  }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .match-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    margin-bottom: 8px;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .match-item:hover { border-color: #b0aea8; background: #f0ede8; }
+  .match-item.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+  .match-item.matched { border-color: var(--green); background: var(--green-light); color: #0f3d2a; cursor: default; }
+  .match-item.wrong-sel { border-color: var(--red); background: var(--red-light); color: #5a1520; }
+
+  /* Open */
+  .rubric-box {
+    margin-bottom: 1rem;
+    background: var(--blue-light);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .rubric-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--blue);
+    margin-bottom: 8px;
+  }
+  .rubric-item {
+    font-size: 13px;
+    color: var(--blue);
+    padding: 4px 0 4px 12px;
+    border-left: 2px solid #9ab4d8;
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+  .open-textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--bg);
+    resize: vertical;
+    min-height: 110px;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.6;
+  }
+  .open-textarea:focus { border-color: #b0aea8; }
+
+  /* Feedback */
+  .feedback-box {
+    margin-top: 1.25rem;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    border: 1px solid;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .feedback-box.fb-correct { background: var(--green-light); border-color: #8fccb0; color: #0f3d2a; }
+  .feedback-box.fb-wrong { background: var(--red-light); border-color: #e8a3af; color: #5a1520; }
+  .feedback-box.fb-neutral { background: var(--blue-light); border-color: #9ab4d8; color: #0f2b5a; }
+  .feedback-icon { font-size: 16px; margin-right: 6px; }
+
+  /* Next button */
+  .next-btn {
+    margin-top: 1.25rem;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--text);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .next-btn:hover { background: #333; transform: translateY(-1px); }
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .submit-btn:hover { background: #a83a14; }
+
+  /* Result screen */
+  .result-screen {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    animation: slideIn 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-screen::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #c84b1f, #e07b3a, #1a6b4a, #1a4480);
+  }
+  .result-emoji { font-size: 56px; margin-bottom: 1rem; line-height: 1; }
+  .result-title {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .result-sub { font-size: 15px; color: var(--muted); margin-bottom: 2rem; line-height: 1.6; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 2rem; }
+  .stat-item {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 1.25rem 1rem;
+    border: 1px solid var(--border);
+  }
+  .stat-num { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 700; color: var(--text); }
+  .stat-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 4px; }
+  .grade-bar-wrap { margin-bottom: 2rem; }
+  .grade-bar-bg { background: var(--border); height: 12px; border-radius: 99px; overflow: hidden; }
+  .grade-bar-fill { height: 12px; border-radius: 99px; transition: width 1s ease; background: linear-gradient(90deg, var(--green-mid), var(--green)); }
+  .grade-label { font-size: 13px; color: var(--muted); margin-top: 6px; text-align: left; }
+  .retry-btn {
+    padding: 14px 40px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .retry-btn:hover { background: #f0ede8; border-color: #b0aea8; }
+  .grade-message {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    padding: 16px;
+    background: var(--bg);
+    border-radius: 12px;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="quiz-header">
+    <h1>Cartoon Analysis Quiz</h1>
+    <p>Visual literacy · Irony &amp; Satire · Social Commentary</p>
+    <div class="subject-tags">
+      <span class="subject-tag tag-lo1">LO 1: Visual Analysis</span>
+      <span class="subject-tag tag-lo2">LO 2: Irony &amp; Satire</span>
+      <span class="subject-tag tag-lo3">LO 3: Audience &amp; Purpose</span>
+    </div>
+  </div>
+  <div id="quiz-root"></div>
+</div>
+
+<script>
+const Qs = [
+  {
+    id:1, type:"mc", lo:"LO 1", loClass:"lo1", bloom:"Recall",
+    text:"Where is the cartoon set?",
+    opts:["A public park","A parking lot","An amusement park","A sports field"],
+    correct:0,
+    fb:{
+      right:"Correct! The background shows a basketball hoop, swings, and a seesaw — all typical features of a public park. Well done for looking carefully at the setting!",
+      wrong:"Not quite. Look carefully at the background details: a basketball hoop, swings, and a seesaw all point to a public park. Background details are always clues for meaning!"
+    }
+  },
+  {
+    id:2, type:"mc", lo:"LO 1", loClass:"lo1", bloom:"Recall",
+    text:"What are the children in the foreground of the cartoon doing?",
+    opts:["Playing on the swings","Reading books","Looking at tablets and smartphones","Eating lunch"],
+    correct:2,
+    fb:{
+      right:"That's right! All the children in the foreground are focused on digital devices like tablets and phones instead of the playground equipment behind them.",
+      wrong:"Look again at what each child is holding. All the children in the foreground are absorbed in tablets and smartphones, not playing."
+    }
+  },
+  {
+    id:3, type:"tf", lo:"LO 1", loClass:"lo1", bloom:"Recall",
+    text:"The sign in the cartoon reads 'Danger: No Playing'.",
+    correct:false,
+    fb:{
+      right:"Correct! The sign reads 'CAUTION: CHILDREN PLAYING'. This specific wording is central to the cartoon's irony.",
+      wrong:"Actually, the sign reads 'CAUTION: CHILDREN PLAYING' — not 'Danger: No Playing'. This specific wording is key to the cartoon's irony!"
+    }
+  },
+  {
+    id:4, type:"mc", lo:"LO 1", loClass:"lo1", bloom:"Understanding",
+    text:"What does the body language of the children in the foreground suggest?",
+    opts:[
+      "They are excited and energetic",
+      "They are deeply absorbed and withdrawn from their physical environment",
+      "They are excited about playing outdoors",
+      "They are listening to their teacher"
+    ],
+    correct:1,
+    fb:{
+      right:"Well done! The children's hunched postures, downward-facing heads, and complete focus on their screens suggest deep absorption in devices and disconnection from the physical world. Body language is a powerful visual clue!",
+      wrong:"Think about posture and gaze direction. The children's hunched postures and downward-facing heads show they are deeply absorbed in their devices and withdrawn from their surroundings."
+    }
+  },
+  {
+    id:5, type:"tf", lo:"LO 2", loClass:"lo2", bloom:"Understanding",
+    text:"Irony occurs when what is shown is the OPPOSITE of what is expected.",
+    correct:true,
+    fb:{
+      right:"Correct! Irony is the gap between expectation and reality. Here, we expect children playing outdoors near a 'Children Playing' sign — but the reality is they are all on their devices.",
+      wrong:"Actually, that IS the definition of irony! Irony is exactly the gap between expectation and reality. In this cartoon, we expect outdoor play but see device use instead."
+    }
+  },
+  {
+    id:6, type:"mc", lo:"LO 2", loClass:"lo2", bloom:"Understanding",
+    text:"The irony in this cartoon lies in the fact that:",
+    opts:[
+      "The children are too young to use devices",
+      "The sign warns of danger, but the children are safe",
+      "The sign says 'Children Playing', but the children are absorbed in technology rather than outdoor play",
+      "There are no children visible in the cartoon"
+    ],
+    correct:2,
+    fb:{
+      right:"Excellent analysis! The irony is the contradiction between the sign (which announces outdoor play) and the reality of children glued to their screens.",
+      wrong:"Re-read the definition of irony and look at the sign again. The irony is the contradiction: the sign announces outdoor play, but the children are all absorbed in technology."
+    }
+  },
+  {
+    id:7, type:"match", lo:"LO 1 & 2", loClass:"lo12", bloom:"Understanding",
+    text:"Match each visual element with its correct interpretation.",
+    pairs:[
+      {left:"Basketball hoop in background", right:"Symbolises recreational play that is being ignored"},
+      {left:"'Caution: Children Playing' sign", right:"Creates irony: children are 'playing' digitally, not physically"},
+      {left:"Children's heads facing downwards", right:"Body language showing absorption in devices"},
+      {left:"Tablets and smartphones", right:"Symbols of the digital age replacing traditional childhood"},
+    ],
+    fb:"Great work! Each element in a cartoon is deliberate — the cartoonist chose these details specifically to build the message. Symbolism and body language work together to communicate meaning."
+  },
+  {
+    id:8, type:"mc", lo:"LO 2", loClass:"lo2", bloom:"Application",
+    text:"Which of the following BEST describes the tone of this cartoon?",
+    opts:[
+      "Celebratory and optimistic",
+      "Frightening and intimidating",
+      "Satirical and critical",
+      "Neutral and informative"
+    ],
+    correct:2,
+    fb:{
+      right:"Spot on! The cartoon is satirical — it uses humour and irony to gently criticise the growing dependence of children on digital devices. It makes a clear social commentary without being frightening.",
+      wrong:"Think about the cartoonist's intention. The cartoon uses irony and humour to comment on a social issue — that makes it satirical and critical, not celebratory or neutral."
+    }
+  },
+  {
+    id:9, type:"tf", lo:"LO 2", loClass:"lo2", bloom:"Application",
+    text:"Satire uses humour and irony to criticise or comment on real-world issues.",
+    correct:true,
+    fb:{
+      right:"Correct! Satire is a literary/artistic device that uses wit, irony, and exaggeration to expose and critique social problems. This cartoon is a perfect example.",
+      wrong:"Actually, that is exactly what satire does! It uses wit, irony, and exaggeration to expose and critique social problems — just like this cartoon does."
+    }
+  },
+  {
+    id:10, type:"mc", lo:"LO 2 & 3", loClass:"lo12", bloom:"Analysis",
+    text:"What social issue is the cartoonist commenting on in this cartoon?",
+    opts:[
+      "The lack of parks in urban areas",
+      "The dangers of unsupervised play",
+      "The growing dependence of children on digital devices at the expense of physical play",
+      "The poor quality of playground equipment"
+    ],
+    correct:2,
+    fb:{
+      right:"Excellent! The cartoon is a commentary on the digital age and how children today are increasingly absorbed in technology, losing the traditional experience of outdoor, physical play. Well done for reading beyond the surface!",
+      wrong:"Look at the big picture. The cartoon is not about park safety or equipment — it is commenting on how children today are increasingly absorbed in technology at the expense of outdoor, physical play."
+    }
+  },
+  {
+    id:11, type:"mc", lo:"LO 3", loClass:"lo3", bloom:"Evaluation",
+    text:"Who is most likely the intended audience of this cartoon?",
+    opts:[
+      "Young children aged 5–8",
+      "Adults, particularly parents and educators concerned about children's digital habits",
+      "Technology companies",
+      "Sports coaches"
+    ],
+    correct:1,
+    fb:{
+      right:"Well reasoned! The cartoon's social critique is directed at adults who have the power and responsibility to influence children's habits. The humour and irony are most meaningful to an adult audience who can reflect on this societal change.",
+      wrong:"Consider: who is most likely to see and act on this message? The social critique of children's digital dependence is aimed at adults — particularly parents and educators — who can make a difference."
+    }
+  },
+  {
+    id:12, type:"open", lo:"LO 2 & 3", loClass:"lo12", bloom:"Evaluation",
+    text:"Do you think this cartoon is EFFECTIVE in communicating its message? In 3–5 sentences, explain your opinion using at least TWO specific visual elements from the cartoon to support your answer.",
+    rubric:[
+      "States a clear opinion (yes / no / partially effective)",
+      "Identifies at least two specific visual elements",
+      "Explains how each element contributes to the message",
+      "Links evidence to the broader theme or social issue"
+    ],
+    fb:"Strong responses state a clear opinion AND provide evidence from the cartoon. Remember the golden rule: Identify what you see → Explain what it means → Link it to the message."
+  }
+];
+
+let current = 0, score = 0, streak = 0;
+let matchState = { selected: null, matched: [], wrongPairs: 0 };
+
+function render() {
+  const root = document.getElementById('quiz-root');
+  if (current >= Qs.length) { showResult(root); return; }
+  const q = Qs[current];
+  const pct = Math.round((current / Qs.length) * 100);
+  const typeLabel = q.type === 'mc' ? 'Multiple choice' : q.type === 'tf' ? 'True / False' : q.type === 'match' ? 'Match the column' : 'Open response';
+
+  root.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="pbar" style="width:${pct}%"></div></div>
+      <div class="progress-label">${current + 1} / ${Qs.length}</div>
+    </div>
+    <div class="score-row">
+      <div class="score-pill">Score: <span id="sc">${score}</span> pts</div>
+      <div class="streak-pill ${streak >= 2 ? 'visible' : ''}" id="streak-el">🔥 ${streak} in a row!</div>
+    </div>
+    <div class="q-card ${q.loClass}" id="qcard">
+      <div class="q-top-meta">
+        <span class="bloom-badge">${q.bloom}</span>
+        <span class="lo-badge ${q.loClass}">${q.lo}</span>
+        <span class="q-type-badge">${typeLabel}</span>
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div id="qbody"></div>
+    </div>
+  `;
+
+  const body = document.getElementById('qbody');
+  if (q.type === 'mc') buildMC(q, body);
+  else if (q.type === 'tf') buildTF(q, body);
+  else if (q.type === 'match') { matchState = { selected: null, matched: [], wrongPairs: 0 }; buildMatch(q, body); }
+  else buildOpen(q, body);
+}
+
+function showFeedback(correct, msg, neutral) {
+  const card = document.getElementById('qcard');
+  let fb = document.getElementById('fb');
+  if (!fb) { fb = document.createElement('div'); fb.id = 'fb'; card.appendChild(fb); }
+  const icon = neutral ? 'ℹ️' : correct ? '✅' : '❌';
+  const cls = neutral ? 'fb-neutral' : correct ? 'fb-correct' : 'fb-wrong';
+  fb.className = `feedback-box ${cls}`;
+  fb.innerHTML = `<span class="feedback-icon">${icon}</span><strong>${neutral ? 'Model answer guidance:' : correct ? 'Correct!' : 'Not quite.'}</strong> ${msg}`;
+
+  let nb = document.getElementById('nxt');
+  if (!nb) {
+    nb = document.createElement('button');
+    nb.id = 'nxt'; nb.className = 'next-btn';
+    nb.onclick = nextQ;
+    card.appendChild(nb);
+  }
+  nb.textContent = current < Qs.length - 1 ? 'Next question →' : 'See my results →';
+}
+
+function buildMC(q, body) {
+  const div = document.createElement('div'); div.className = 'options';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'opt-btn';
+    b.textContent = `${String.fromCharCode(65 + i)}.  ${o}`;
+    b.onclick = () => {
+      const ok = i === q.correct;
+      if (ok) { score++; streak++; } else { streak = 0; }
+      updateScoreUI();
+      div.querySelectorAll('.opt-btn').forEach((btn, j) => {
+        btn.disabled = true;
+        if (j === q.correct) btn.classList.add('correct');
+        else if (j === i && !ok) btn.classList.add('wrong');
+      });
+      showFeedback(ok, ok ? q.fb.right : q.fb.wrong);
+    };
+    div.appendChild(b);
+  });
+  body.appendChild(div);
+}
+
+function buildTF(q, body) {
+  const row = document.createElement('div'); row.className = 'tf-row';
+  ['True ✓', 'False ✗'].forEach((label, i) => {
+    const b = document.createElement('button'); b.className = 'tf-btn';
+    b.textContent = label;
+    const val = i === 0;
+    b.onclick = () => {
+      const ok = val === q.correct;
+      if (ok) { score++; streak++; } else { streak = 0; }
+      updateScoreUI();
+      row.querySelectorAll('.tf-btn').forEach((btn, j) => {
+        btn.disabled = true;
+        const bval = j === 0;
+        if (bval === q.correct) btn.classList.add('correct');
+        else if (val === bval && !ok) btn.classList.add('wrong');
+      });
+      showFeedback(ok, ok ? q.fb.right : q.fb.wrong);
+    };
+    row.appendChild(b);
+  });
+  body.appendChild(row);
+}
+
+function buildMatch(q, body) {
+  const inst = document.createElement('div'); inst.className = 'match-instruction';
+  inst.textContent = '👆 Click a left item to select it, then click the matching right item. All four must be matched correctly.';
+  body.appendChild(inst);
+
+  const rights = [...q.pairs.map(p => p.right)].sort(() => Math.random() - 0.5);
+  const grid = document.createElement('div'); grid.className = 'match-grid';
+
+  const leftCol = document.createElement('div');
+  leftCol.innerHTML = '<div class="match-col-label">Visual element</div>';
+  const rightCol = document.createElement('div');
+  rightCol.innerHTML = '<div class="match-col-label">Interpretation</div>';
+
+  q.pairs.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'match-item'; el.dataset.idx = i; el.textContent = p.left;
+    el.onclick = () => {
+      if (matchState.matched.includes(i)) return;
+      matchState.selected = i;
+      leftCol.querySelectorAll('.match-item').forEach(e => { e.classList.remove('selected'); if (parseInt(e.dataset.idx) === i) e.classList.add('selected'); });
+    };
+    leftCol.appendChild(el);
+  });
+
+  rights.forEach(r => {
+    const el = document.createElement('div');
+    el.className = 'match-item'; el.dataset.val = r; el.textContent = r;
+    el.onclick = () => {
+      if (matchState.selected === null) return;
+      const idx = matchState.selected;
+      if (matchState.matched.includes(idx)) return;
+      const correct = q.pairs[idx].right === r;
+      const lEls = leftCol.querySelectorAll('.match-item');
+      const lEl = lEls[idx];
+      if (correct) {
+        matchState.matched.push(idx);
+        lEl.classList.remove('selected'); lEl.classList.add('matched'); lEl.style.pointerEvents = 'none';
+        el.classList.add('matched'); el.style.pointerEvents = 'none';
+        matchState.selected = null;
+        if (matchState.matched.length === q.pairs.length) {
+          score++; streak++;
+          updateScoreUI();
+          showFeedback(true, q.fb);
+        }
+      } else {
+        matchState.wrongPairs++;
+        if (matchState.wrongPairs >= 2 && matchState.matched.length < q.pairs.length - 1) {
+          streak = 0; updateScoreUI();
+        }
+        lEl.classList.remove('selected'); lEl.classList.add('wrong-sel');
+        el.classList.add('wrong-sel');
+        setTimeout(() => { lEl.classList.remove('wrong-sel'); el.classList.remove('wrong-sel'); matchState.selected = null; }, 700);
+      }
+    };
+    rightCol.appendChild(el);
+  });
+
+  grid.appendChild(leftCol); grid.appendChild(rightCol);
+  body.appendChild(grid);
+}
+
+function buildOpen(q, body) {
+  const rubricDiv = document.createElement('div'); rubricDiv.className = 'rubric-box';
+  rubricDiv.innerHTML = `<div class="rubric-label">Self-check rubric — aim for all four:</div>` +
+    q.rubric.map(r => `<div class="rubric-item">${r}</div>`).join('');
+  const ta = document.createElement('textarea'); ta.className = 'open-textarea';
+  ta.placeholder = 'Write your 3–5 sentence response here...';
+  const sub = document.createElement('button'); sub.className = 'submit-btn'; sub.textContent = 'Submit my answer';
+  sub.onclick = () => {
+    if (ta.value.trim().length < 15) {
+      ta.style.borderColor = '#9b2335';
+      ta.placeholder = 'Please write your response before submitting.';
+      return;
+    }
+    ta.disabled = true; sub.disabled = true; sub.style.opacity = '0.5';
+    showFeedback(true, q.fb, true);
+  };
+  body.appendChild(rubricDiv);
+  body.appendChild(ta);
+  body.appendChild(sub);
+}
+
+function updateScoreUI() {
+  const sc = document.getElementById('sc'); if (sc) sc.textContent = score;
+  const st = document.getElementById('streak-el');
+  if (st) {
+    if (streak >= 2) { st.className = 'streak-pill visible'; st.textContent = `🔥 ${streak} in a row!`; }
+    else { st.className = 'streak-pill'; }
+  }
+}
+
+function nextQ() {
+  current++;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showResult(root) {
+  const pct = Math.round((score / Qs.length) * 100);
+  let emoji = '🎉', title = 'Outstanding!', msg = 'You demonstrated excellent skills in visual literacy, identifying irony, and evaluating satire. You are a sharp cartoon analyst!';
+  if (pct < 50) { emoji = '📚'; title = 'Keep practising!'; msg = 'Review your cartoon guide — focus on the definitions of irony and satire, and look closely at body language and visual symbols. You can do this!'; }
+  else if (pct < 75) { emoji = '👍'; title = 'Good effort!'; msg = 'You are getting the hang of visual analysis! Review any questions you found tricky, especially around irony and the cartoonist\'s message.'; }
+  else if (pct < 90) { emoji = '🌟'; title = 'Well done!'; msg = 'Strong analytical thinking! You clearly understand how cartoonists use visual elements to create meaning. Keep up the great work.'; }
+
+  root.innerHTML = `
+    <div class="result-screen">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${title}</div>
+      <div class="result-sub">Quiz complete — here is how you did:</div>
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-num">${score}</div><div class="stat-lbl">Points</div></div>
+        <div class="stat-item"><div class="stat-num">${Qs.length}</div><div class="stat-lbl">Questions</div></div>
+        <div class="stat-item"><div class="stat-num">${pct}%</div><div class="stat-lbl">Result</div></div>
+      </div>
+      <div class="grade-bar-wrap">
+        <div class="grade-bar-bg"><div class="grade-bar-fill" id="gbar" style="width:0%"></div></div>
+        <div class="grade-label">${pct}% — ${pct >= 75 ? 'Achieved' : pct >= 50 ? 'Partially achieved' : 'Not yet achieved'}</div>
+      </div>
+      <div class="grade-message">${msg}</div>
+      <button class="retry-btn" onclick="restartQuiz()">↺ Try again</button>
+    </div>
+  `;
+  setTimeout(() => {
+    const bar = document.getElementById('gbar');
+    if (bar) bar.style.width = pct + '%';
+  }, 200);
+}
+
+function restartQuiz() { current = 0; score = 0; streak = 0; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+render();
+</script>
+</body>
+</html>
